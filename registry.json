@@ -203,6 +203,13 @@
    "source": "f2e7986e79b6ba4ae13fd59efd16c8493c9d9b5b",
    "tree": "42f6ca2d74477ff0834bf71120c28284e483a676",
    "hash": "1a55d3e1cf8f1c787217fa28cdb3cf1263de984b716a9f7793dddd129b8b692e"
+  },
+  {
+   "version": "0.9.0-ui26",
+   "release": 30,
+   "source": "d406a28537f1754999d3d67ad4c0c55948c02a00",
+   "tree": "0d1ee2bdecba9aff990bc47f00e2cd701152b9e1",
+   "hash": "fd187e778a6a06a2d590b2145c6e050fd33c60daa43cc31518337745643a94c9"
   }
  ]
 }
