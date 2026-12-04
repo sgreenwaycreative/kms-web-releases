@@ -245,6 +245,13 @@
    "source": "f58d898cb451bdba0d013853abe45d66dd3a0a1c",
    "tree": "7ce2ae0cb3e9d09da5a50e2a8a7915679edacf26",
    "hash": "4e3b1c23b76eb80195dc19092c175906a158ecd7856b2ff016d37b80e1722a55"
+  },
+  {
+   "version": "0.9.0-ui32",
+   "release": 36,
+   "source": "852fe05bd300b5ef8ab7b4a791549a7bdf54f365",
+   "tree": "e49529cd336a646859d30482b74a6a74ca430509",
+   "hash": "a85cbb28f6cb6a4093fc7d96f681d4522737d5cfb1629b07572bd851846aeb6b"
   }
  ]
 }
