@@ -336,6 +336,13 @@
    "source": "6433742f8b20e5bfd5e74aac5703a97119e25b72",
    "tree": "c7ba947ef452c1f576193823154ae2116bd9a735",
    "hash": "ca1ccba7adc109735a20b962e397b7bf08f0fa80a98dfb4a000e933e2f0b3904"
+  },
+  {
+   "version": "0.9.0-ui45",
+   "release": 49,
+   "source": "11a46c64a2694dfcbc853f4d4497b0b65c137d02",
+   "tree": "0516ffefba34fc4bb790b19ef355b53212eb53d8",
+   "hash": "83dbf704ace9f61795d6faac21479d38d73fd25bd1229b74bb47bcf6e6079a3d"
   }
  ]
 }
