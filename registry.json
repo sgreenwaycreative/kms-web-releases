@@ -413,6 +413,13 @@
    "source": "6d00bf1c56a4e3ad4fa462a7a295d58facfbfd74",
    "tree": "128253ef9aed98faa08ee0fcb71e64d1ccb5a7c6",
    "hash": "09ca59e3fd8b82dfa6c2eefd1223cfa651df895267cb24fee67038fc522a57dc"
+  },
+  {
+   "version": "0.9.0-ui56",
+   "release": 60,
+   "source": "2c5423178a64e1265ac8efb5d21ef0222f6b0cb9",
+   "tree": "673a46bc183c4b17a02d680655c99ff565229414",
+   "hash": "153d6934cc13a722c5b80232ef49913df25b5fd285d4721424943d80e5912701"
   }
  ]
 }
