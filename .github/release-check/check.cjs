@@ -15,9 +15,10 @@ const BRANCH = 'main';
 const VERSION_PATTERN = /^\d+\.\d+\.\d+(-[a-z0-9.]{1,24})?$/;
 // Files in a version folder: the page, its manifest, screens, pinned vendor
 // files, and exactly the named fonts and their licences (UI pass part 1).
-const FOLDER_FILE = /^(index\.html|manifest\.json|screens\/[A-Za-z][A-Za-z0-9]{0,63}\.html|vendor\/[a-z0-9][a-z0-9.-]{0,63}\.js|fonts\/(atkinson-hyperlegible-latin(-ext)?-(400|700)-normal\.woff2|fraunces-latin(-ext)?-600-normal\.woff2|OFL-atkinson-hyperlegible\.txt|OFL-fraunces\.txt))$/;
+const FOLDER_FILE = /^(index\.html|manifest\.json|screens\/[A-Za-z][A-Za-z0-9]{0,63}\.html|vendor\/[a-z0-9][a-z0-9.-]{0,63}\.js|fonts\/(atkinson-hyperlegible-latin(-ext)?-(400|700)-normal\.woff2|fraunces-latin(-ext)?-600-normal\.woff2|nunito-latin(-ext)?-800-normal\.woff2|OFL-atkinson-hyperlegible\.txt|OFL-(fraunces|nunito)\.txt))$/;
 // Vendored files and fonts are checked by their exact hash instead of the
 // content scan. The font licences are text and are scanned like any page.
+// Fraunces stays for the versions up to 0.9.0-ui56, which are never rebuilt.
 const VENDOR_PINS = Object.freeze({'vendor/heic-to.js': 'c189220a7a1e87559758a48ab4700e55629fb23a4cb57489e1e8970be1b9d018',
   'vendor/qrcode.js': '79ec86f82856005b1c887905cfccfcfbec3821ca61c7fd5a952faa5f778f791c',
   'fonts/atkinson-hyperlegible-latin-400-normal.woff2': 'd64ba838ef5472bba248620ec4fd8b5aa7cf0db2908e0bb230600caf279ba7bc',
@@ -25,9 +26,21 @@ const VENDOR_PINS = Object.freeze({'vendor/heic-to.js': 'c189220a7a1e87559758a48
   'fonts/atkinson-hyperlegible-latin-700-normal.woff2': '140e2bd25a7315c8a062508391426b0d8c3297400c947b8d847be28f73a199f0',
   'fonts/atkinson-hyperlegible-latin-ext-700-normal.woff2': '840ced16f975d8abc2594b436d0206649e0c2a7327e36750ff849d3d37c3c02e',
   'fonts/fraunces-latin-600-normal.woff2': '3a1de7711d147bad4422825045f87597fd77cca72e7c96d3b0a81735d00dda82',
-  'fonts/fraunces-latin-ext-600-normal.woff2': '69e09c7910e64d829e051f023af4c38a2e74b61d9e9439502f56edd7154b117c'});
+  'fonts/fraunces-latin-ext-600-normal.woff2': '69e09c7910e64d829e051f023af4c38a2e74b61d9e9439502f56edd7154b117c',
+  'fonts/nunito-latin-800-normal.woff2': '2363d3ed037283ebb961e8c4b4917e40a8bc8853cf9965cf1ea7b4daa1df630a',
+  'fonts/nunito-latin-ext-800-normal.woff2': '39f54b55b83547df294894bdf68d75c11e2ac626bc0c88b73ba8993422de2fe7'});
 const PINNED = p => p.startsWith('vendor/') || /^fonts\/.+\.woff2$/.test(p);
 const ROOT_FILES = ['public/404.html', 'public/_headers', 'public/index.html', 'public/policy.json'];
+// The browser tab and home-screen icons beside the root page, by exact hash (name
+// change, N2). Optional, because versions published before them have none: all or
+// none, and all once any page links them (home pages from then on do).
+const ICON_PINS = Object.freeze({
+  'public/icons/favicon-32.png': '3d7b6f3daa99fef0c73bd32fd067b813bebfa343d1325cdddbfd665977056771',
+  'public/icons/favicon.svg': 'd5d21b950f146082627ea8efae3fed9ad619c3ef80673f1295acb4fc088ad15a',
+  'public/icons/home-screen.json': 'd21a36b31d798848de7072c0b67fe75d9abf5281ec332538e848603240363dc8',
+  'public/icons/icon-180.png': '00cc09de0bf7c4a77706d2640dada39c4744c0011eecf00b485ef4ed0c18bec7',
+  'public/icons/icon-192.png': '6e599fcb65721641c13d1768d1ec862e6742273e5695bfa78f1b4fc81c3d6d3c',
+  'public/icons/icon-512.png': 'fee33d3feb5c59ca5bacd177e679a1c0dcc8e1808424f31116322b3954213a08'});
 // No pull request may change these. Changing the check or the hosting settings
 // (wrangler.jsonc and the Worker, A5) is a deliberate owner act outside the
 // ruleset, recorded in the LOG.
@@ -40,13 +53,14 @@ const WITHDRAWN_CODES = ['defect', 'security'];
 // tools/build-web.cjs writes the same text (tested).
 const HEADERS = [
   '/*',
-  "  Content-Security-Policy: default-src 'none'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://accounts.google.com/gsi/client; style-src 'self' 'unsafe-inline' https://accounts.google.com/gsi/style; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://accounts.google.com/gsi/; frame-src 'self' https://accounts.google.com/gsi/; img-src 'self' data: blob:; font-src 'self'; worker-src blob:; base-uri 'none'; form-action 'none'; object-src 'none'; frame-ancestors 'self'",
+  "  Content-Security-Policy: default-src 'none'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://accounts.google.com/gsi/client; style-src 'self' 'unsafe-inline' https://accounts.google.com/gsi/style; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://accounts.google.com/gsi/; frame-src 'self' https://accounts.google.com/gsi/; img-src 'self' data: blob:; font-src 'self'; worker-src blob:; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'; frame-ancestors 'self'",
   '  X-Content-Type-Options: nosniff',
   '  Referrer-Policy: strict-origin-when-cross-origin',
   '/', '  Cache-Control: no-cache',
   '/index.html', '  Cache-Control: no-cache',
   '/404.html', '  Cache-Control: no-cache',
-  '/policy.json', '  Cache-Control: no-store'
+  '/policy.json', '  Cache-Control: no-store',
+  '/icons/*', '  Cache-Control: public, max-age=86400'
 ].join('\n') + '\n';
 const MANIFEST_KEYS = ['schema', 'version', 'release', 'source', 'screens', 'files', 'hash'];
 const ENTRY_KEYS = ['version', 'release', 'source', 'tree', 'hash'];
@@ -140,7 +154,7 @@ function checkState(snap, extraScan) {
     if (file.type !== 'blob' || file.mode !== '100644') errors.push(path + ' must be a plain file (no links, submodules or executables).');
     const folder = path.match(/^public\/ui\/([^/]+)\/(.+)$/);
     if (folder) { if (!VERSION_PATTERN.test(folder[1]) || !FOLDER_FILE.test(folder[2])) errors.push(path + ' is not an allowed release file.'); }
-    else if (!LOCKED(path) && path !== 'registry.json' && !ROOT_FILES.includes(path)) errors.push(path + ' is not an allowed file in the release repository.');
+    else if (!LOCKED(path) && path !== 'registry.json' && !ROOT_FILES.includes(path) && !Object.keys(ICON_PINS).includes(path)) errors.push(path + ' is not an allowed file in the release repository.');
   });
   ROOT_FILES.concat(['registry.json', 'wrangler.jsonc', 'worker.js', '.github/release-check/check.cjs', '.github/workflows/release-check.yml']).forEach(path => {
     if (!snap.files[path]) errors.push(path + ' is missing.');
@@ -204,10 +218,16 @@ function checkState(snap, extraScan) {
   // Headers (D8, A1): exactly the approved rules, nothing added, removed or reordered.
   if (!snap.read('public/_headers').equals(Buffer.from(HEADERS, 'utf8'))) errors.push('public/_headers must be exactly the approved security and caching rules.');
 
-  // The scan (A6) on every file except pinned vendor and font files.
+  // The icons: the pinned files, all of them or none, and all if a page links them.
+  const icons = Object.keys(ICON_PINS), held = icons.filter(path => snap.files[path]);
+  held.forEach(path => { if (sha256(snap.read(path)) !== ICON_PINS[path]) errors.push(path + ' is not the pinned icon file.'); });
+  const linked = paths.some(path => /^public\/(index|ui\/[^/]+\/index)\.html$/.test(path) && snap.read(path).includes('"/icons/'));
+  if (held.length !== icons.length && (held.length || linked)) icons.filter(path => !snap.files[path]).forEach(path => errors.push(path + ' is missing.'));
+
+  // The scan (A6) on every file except pinned vendor, font and icon files.
   paths.forEach(path => {
     const folder = path.match(/^public\/ui\/[^/]+\/((?:vendor|fonts)\/.+)$/);
-    if (folder && VENDOR_PINS[folder[1]] === sha256(snap.read(path))) return;
+    if ((folder ? VENDOR_PINS[folder[1]] : ICON_PINS[path]) === sha256(snap.read(path))) return;
     scanText(snap.read(path).toString('utf8'), extraScan).forEach(found => errors.push(path + ' contains ' + found + '.'));
   });
   return {errors, registry};
@@ -271,7 +291,7 @@ function main(argv) {
   return report('Release check ' + base.slice(0, 12) + '..' + head.slice(0, 12), checkChange(snapshot(dir, base), snapshot(dir, head)));
 }
 
-module.exports = {checkState, checkChange, scanText, snapshot, git, HEADERS, VERSION_PATTERN, VENDOR_PINS, FOLDER_FILE, ROOT_FILES, LOCKED, SCAN};
+module.exports = {checkState, checkChange, scanText, snapshot, git, HEADERS, VERSION_PATTERN, VENDOR_PINS, ICON_PINS, FOLDER_FILE, ROOT_FILES, LOCKED, SCAN};
 if (require.main === module) {
   try { process.exitCode = main(process.argv.slice(2)) ? 0 : 1; } catch (e) { console.log('Release check could not run: ' + e.message); process.exitCode = 1; }
 }
